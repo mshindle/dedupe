@@ -1,0 +1,33 @@
+---
+logging:
+  level:
+    org.springframework.kafka.config: debug
+spring:
+  application:
+    name: ai.slower.kafka.dedupe
+  cloud:
+    stream:
+      bindings:
+        dedupe-in-0.destination: source
+        dedupe-out-0.destination: cleaned
+        process-in-0.destination: cleaned
+      function:
+        definition: process;dedupe
+      kafka:
+        binder:
+          auto-create-topics: true
+          brokers:
+            - localhost:9092
+          min-partition-count: 1
+          replication-factor: 1
+          required-acks: 1
+        streams:
+          binder:
+            application-id: dedupe
+            configuration:
+              commit.interval.ms: 100
+            functions:
+              dedupe:
+                application-id: dd-dedupe
+              process:
+                application-id: dd-process
