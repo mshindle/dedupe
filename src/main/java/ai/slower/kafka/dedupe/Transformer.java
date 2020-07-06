@@ -61,10 +61,9 @@ public class Transformer implements ValueTransformer<String, String> {
         if (eventIdStore.get(value) != null) {
             // duplicate
             return null; //discard the record
-        } else {
-            eventIdStore.put(value, context.timestamp());
-            return value;
         }
+        eventIdStore.put(value, context.timestamp());
+        return value;
     }
 
     @Override
