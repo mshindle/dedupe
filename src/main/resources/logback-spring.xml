@@ -12,7 +12,7 @@
         <encoder class="co.elastic.logging.logback.EcsEncoder">
             <serviceName>ai.slower.kafka.dedupe</serviceName>
         </encoder>
-        <file>${LOG_FILE}.json</file>
+        <file>${LOG_FILE:-dedupe}.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <fileNamePattern>${LOG_FILE}.json.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
             <maxFileSize>${LOG_FILE_MAX_SIZE:-10MB}</maxFileSize>
@@ -22,6 +22,6 @@
 
     <root level="INFO">
         <appender-ref ref="console"/>
-        <appender-ref ref="json-file"/>
+        <!--appender-ref ref="json-file"/-->
     </root>
 </configuration>

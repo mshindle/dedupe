@@ -2,6 +2,7 @@ package ai.slower.kafka.dedupe;
 
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.kstream.KStream;
+import org.apache.kafka.streams.state.KeyValueStore;
 import org.apache.kafka.streams.state.StoreBuilder;
 import org.apache.kafka.streams.state.Stores;
 import org.springframework.boot.SpringApplication;
@@ -15,7 +16,7 @@ import java.util.function.Function;
 public class Application {
     private static final String ENVELOPE_STORE = "envelope-store";
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(Application.class, args);
     }
 
@@ -28,7 +29,7 @@ public class Application {
     }
 
     @Bean
-    public StoreBuilder envelopeStore() {
+    public StoreBuilder<KeyValueStore<String, Long>> envelopeStore() {
         return Stores.keyValueStoreBuilder(
                 Stores.persistentKeyValueStore(ENVELOPE_STORE),
                 Serdes.String(),
