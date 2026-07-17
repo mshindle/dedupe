@@ -36,5 +36,30 @@ Following the mandatory rule, the BMAD agent takes the following actions:
 1. **Lodges an Upstream Issue**: It automatically opens a GitHub Issue in the `dedup-consumer-1` repository: *"Feature Request: Forward `user_id` metadata in payload to support downstream Token Enrichment in `dedup-consumer-1-1`."*
 2. **Blocks the Downstream Arrow**: In `dedup-consumer-1-1`'s HLD and EARS specs, the agent formally documents the blockage. It adds an explicit constraint: *"Blocked by upstream dependency: drobertsslowerai/dedup-consumer-1#42"*.
 
+## Scenario 2: Deep Dependency Aggregation
+The true power of LID across repositories is that it can aggregate High-Level Designs (HLDs) and Low-Level Designs (LLDs) from the entire dependency graph to trace a constraint back to its true source.
+
+### The Situation
+The Product Manager for `dedup-consumer-1-1` realizes that a 5-minute deduplication window is no longer sufficient. They update their PRD to demand: **"The service must operate on data that has been deduplicated over a 15-minute timeframe."**
+
+### 1. BMAD Ideation Runs in `dedup-consumer-1-1`
+The BMAD agent reads the new PRD. It then checks the local `README.md` and discovers its upstream dependency is `dedup-consumer-1`. 
+
+### 2. Tracing the Graph
+The agent fetches the HLD and LLD for `dedup-consumer-1` to see if it can fulfill the 15-minute deduplication requirement. 
+- *Agent discovers:* `dedup-consumer-1` is just a 1:1 passthrough stream. It doesn't perform deduplication at all! However, it lists `dedupe` as *its* upstream dependency.
+
+The agent follows the chain and fetches the HLD and LLD from the root `dedupe` repository.
+- *Agent discovers:* The `dedupe` repository explicitly owns the deduplication logic, and its LLD enforces a strict **5-minute retention window**.
+
+### 3. Precision Issue Lodging
+Without LID, an engineer might mistakenly open a ticket on the immediate upstream service (`dedup-consumer-1`), leading to confusion, ticket-shuffling, and delays.
+
+Because the LID agent has aggregated the intent from the entire graph, it knows exactly where the conflict originates. The agent skips `dedup-consumer-1` entirely and opens the formal GitHub Issue directly on the root repository, `dedupe`:
+
+> *"Feature Request: Extend deduplication retention window from 5 minutes to 15 minutes to support downstream requirements in `dedup-consumer-1-1`."*
+
+It then marks the downstream requirement in `dedup-consumer-1-1` as blocked by this exact issue in `dedupe`.
+
 ## Conclusion
-By enforcing cross-repo rules in `AGENTS.md`, LID transforms localized requirement changes into an **automated, organization-wide dependency graph**. Downstream requirements safely propagate up the chain as actionable engineering tickets, ensuring intent remains perfectly aligned across the entire microservice ecosystem.
+By enforcing cross-repo rules in `AGENTS.md`, LID transforms localized requirement changes into an **automated, organization-wide dependency graph**. Downstream requirements safely propagate up the chain as highly accurate engineering tickets—targeted at the exact repository that owns the conflicting intent—ensuring alignment across the entire microservice ecosystem.
