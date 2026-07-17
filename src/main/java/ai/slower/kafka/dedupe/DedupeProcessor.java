@@ -39,6 +39,7 @@ public class DedupeProcessor implements FixedKeyProcessor<String, String, String
                             final long eventTimestamp = entry.value;
                             if (hasExpired(eventTimestamp, currentStreamTimeMs)) {
                                 logger.info("Expiring key {}", entry.key);
+                                // @spec DEDUPE-003
                                 eventIdStore.delete(entry.key);
                             }
                         }
@@ -55,10 +56,12 @@ public class DedupeProcessor implements FixedKeyProcessor<String, String, String
     @Override
     public void process(FixedKeyRecord<String, String> record) {
         String value = record.value();
+        // @spec DEDUPE-002
         if (eventIdStore.get(value) != null) {
             // duplicate; discard the record
             return;
         }
+        // @spec DEDUPE-001
         eventIdStore.put(value, record.timestamp());
         context.forward(record);
     }

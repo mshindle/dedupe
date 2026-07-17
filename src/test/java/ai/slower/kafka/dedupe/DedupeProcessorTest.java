@@ -59,6 +59,7 @@ class DedupeProcessorTest {
     }
 
     @Test
+    // @spec DEDUPE-001
     void uniqueValueIsForwarded() {
         inputTopic.pipeInput("k1", "event-1");
 
@@ -67,6 +68,7 @@ class DedupeProcessorTest {
     }
 
     @Test
+    // @spec DEDUPE-002
     void duplicateValueIsDiscarded() {
         inputTopic.pipeInput("k1", "event-1");
         inputTopic.pipeInput("k2", "event-1"); // same value, different key
@@ -76,6 +78,7 @@ class DedupeProcessorTest {
     }
 
     @Test
+    // @spec DEDUPE-001
     void distinctValuesAreBothForwarded() {
         inputTopic.pipeInput("k1", "event-1");
         inputTopic.pipeInput("k2", "event-2");
