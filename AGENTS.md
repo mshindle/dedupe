@@ -99,3 +99,10 @@ Annotate code with `@spec` comments linking to EARS IDs:
 ```
 
 Test files also reference specs for traceability.
+
+### Cross-Repo Intent Pipeline (MANDATORY)
+
+If you detect an intent-gap or requirement change during Ideation (BMAD) that is blocked by an upstream dependency:
+- You must NOT silently work around it.
+- You must file an Issue in the upstream repository's issue tracker demanding the supporting change.
+- You must link that upstream issue in the downstream PRD/HLD as a blocker.
