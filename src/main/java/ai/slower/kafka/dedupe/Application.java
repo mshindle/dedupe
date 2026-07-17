@@ -1,9 +1,5 @@
 package ai.slower.kafka.dedupe;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.kstream.KStream;
 import org.apache.kafka.streams.state.StoreBuilder;
@@ -20,7 +16,6 @@ public class Application {
     private static final String ENVELOPE_STORE = "envelope-store";
 
     public static void main(String[] args) {
-        ToStringBuilder.setDefaultStyle(ToStringStyle.SHORT_PREFIX_STYLE);
         SpringApplication.run(Application.class, args);
     }
 
@@ -44,14 +39,6 @@ public class Application {
     @Bean
     public Function<KStream<String, String>, KStream<String, String>> dedupe() {
         return input -> input
-                .transformValues(() -> new Transformer(ENVELOPE_STORE), ENVELOPE_STORE)
-                .filter((k, v) -> v != null);
-    }
-
-    @Bean
-    public ObjectMapper objectMapper() {
-        ObjectMapper om = new ObjectMapper();
-        om.registerModule(new JavaTimeModule());
-        return om;
+                .processValues(() -> new DedupeProcessor(ENVELOPE_STORE), ENVELOPE_STORE);
     }
 }

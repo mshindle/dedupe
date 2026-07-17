@@ -6,13 +6,13 @@ spring:
   application:
     name: ai.slower.kafka.dedupe
   cloud:
+    function:
+      definition: process;dedupe
     stream:
       bindings:
         dedupe-in-0.destination: source
         dedupe-out-0.destination: cleaned
         process-in-0.destination: cleaned
-      function:
-        definition: process;dedupe
       kafka:
         binder:
           auto-create-topics: true

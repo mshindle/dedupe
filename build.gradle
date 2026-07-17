@@ -1,40 +1,39 @@
 plugins {
-    id 'org.springframework.boot' version '2.3.1.RELEASE'
-    id 'io.spring.dependency-management' version '1.0.9.RELEASE'
     id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 ext {
-    set('springCloudVersion', "Hoxton.SR6")
-    set('jsr310Version', "2.11.1")
-    set('logbackVersion', "0.1.3")
+    set('springCloudVersion', "2025.1.0")
+    set('logbackVersion', "1.7.0")
 }
 
 group 'ai.slower.kafka'
 version '0.0.1-SNAPSHOT'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
 repositories {
     mavenCentral()
 }
 
+
 dependencies {
     implementation 'org.apache.kafka:kafka-streams'
     implementation 'org.springframework.cloud:spring-cloud-stream'
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-kafka-streams'
 
-    implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: "${jsr310Version}"
     implementation group: 'co.elastic.logging', name: 'logback-ecs-encoder', version: "${logbackVersion}"
-    implementation group: 'org.apache.commons', name: 'commons-lang3'
 
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }
-    testImplementation 'org.springframework.cloud:spring-cloud-stream-test-support'
+    testImplementation 'org.apache.kafka:kafka-streams-test-utils'
 }
 
 dependencyManagement {
@@ -42,6 +41,7 @@ dependencyManagement {
         mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
     }
 }
+
 
 test {
     useJUnitPlatform()
