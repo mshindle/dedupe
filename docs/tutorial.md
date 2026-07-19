@@ -76,25 +76,45 @@ LID itself does not ideate creatively—it is a strict traceability framework. H
 
 For instance, the current deduplication service relies on a `FixedKeyProcessor` and an `envelope-store`. If Kafka uses **multiple partitions**, the application routes identical payloads to different nodes, which maintain isolated state stores. The deduplication breaks because one partition doesn't know what another partition has seen. 
 
-### Supplying Creative Ideation Upfront
-Because LID forces changes to originate at the top of the "Arrow of Intent," the right place to surface these edge-cases is during the creation or review of the **PRD** and **HLD**, before any code is written.
+### Ideation as the PRD/HLD Authoring Loop
+A subtle but important distinction: **Ideation is not a step that precedes the PRD**—it is the *environment* in which the PRD and HLD are drafted and stress-tested. If you picture ideation as merely a step before the PRD, the PRD has no grounding; they must co-evolve. The correct mental model is a loop:
 
-To ensure this happens automatically, we modify `AGENTS.md` to inject a BMAD ideation phase into the LID workflow. We would update the Linked-Intent Development rule in `AGENTS.md` from `HLD → LLDs...` to look like this:
+```
+┌─ Ideation Loop (BMAD) ──────────────────────────┐
+│  Draft PRD  ←→  Draft HLD  ←→  Edge-Case Review │
+│  (repeats until Product Owner ratifies)          │
+└──────────────────────────────────────────────────┘
+         ↓  (ratified)
+  LLDs → EARS → Tests → Code
+```
+
+The output of the Ideation loop is a **ratified PRD and HLD**. Only then does the LID arrow fire downward into LLDs, EARS, Tests, and Code. This means the Ideation loop must run at least once before any downstream LID artifacts can exist.
+
+To encode this in `AGENTS.md`, the Linked-Intent Development rule is written as:
 
 ```markdown
 **Linked-Intent Development (MANDATORY)**
 Consult the `linked-intent-dev` skill. All changes start with intent:
-Ideation (BMAD) → PRD → HLD → LLDs → EARS → Tests → Code
 
-- **Ideation Phase**: Before finalizing the PRD or HLD, you MUST invoke `bmad-agent-architect` and `bmad-review-edge-case-hunter` to brainstorm edge-cases (like multi-partition scaling, state persistence, or race conditions).
-- Flag any discovered architectural constraints or ambiguities to the Product Owner for explicit resolution before proceeding down the arrow.
+  [Ideation Loop: Draft PRD ←→ Draft HLD ←→ BMAD Edge-Case Review]
+             ↓ (ratified by Product Owner)
+  LLDs → EARS → Tests → Code
+
+- **If no ratified PRD/HLD exists**: You MUST run the Ideation Loop first.
+  Invoke `bmad-agent-architect` and `bmad-review-edge-case-hunter` to
+  co-draft the PRD and HLD, stress-testing edge-cases (e.g. multi-partition
+  scaling, state persistence, race conditions) before any LID docs are created.
+- **If a ratified PRD/HLD exists**: Changes that affect either must re-enter
+  the Ideation Loop; they cannot be made unilaterally below the line.
+- Flag discovered constraints or ambiguities to the Product Owner for explicit
+  sign-off before proceeding down the arrow.
 ```
 
 ### The Result
-By modifying `AGENTS.md` to inject BMAD's creative ideation at the top of the arrow, the agent will analyze the deduplication request and ask the Product Owner:
-> *"I notice the PRD demands 100% duplicate filtering, but the proposed Kafka Streams app will break on multi-partition topics unless we introduce a global state store or re-key the stream. Should we ask the Product Owner if multi-partition streams are expected, or constrain the PRD to single-partition topics?"*
+By framing BMAD Ideation as the loop in which the PRD and HLD are co-created—rather than a step before them—the agent is forced to involve the Product Owner in the design before any EARS spec or code is written. In our Dedupe example, the agent surfaces the multi-partition flaw *during* PRD authoring:
+> *"I notice we are drafting a PRD that demands 100% duplicate filtering. The HLD I am sketching alongside it uses a partitioned Kafka Streams app, which will break deduplication on multi-partition topics. Should we constrain the PRD to single-partition topics, or redesign the HLD to use a global state store?"*
 
-This prevents engineers from writing the wrong code in the first place and explicitly documents the constraint (e.g., *"The service will operate on a single-partition topic"*) in the PRD, which LID then guarantees is respected all the way down to the code.
+The Product Owner answers, the constraint is written into the ratified PRD, and LID guarantees it is respected all the way down to the code.
 
 ---
 
